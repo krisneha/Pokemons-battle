@@ -1,0 +1,237 @@
+<div class="container py-4">
+  <h1 class="text-center mb-4">{{ title }}</h1>
+
+  <div *ngIf="error()" class="alert alert-danger">{{ error() }}</div>
+
+  <div *ngIf="loading()" class="alert alert-info text-center">
+    <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+    Loading Pokémons...
+  </div>
+
+  <div class="row g-4" *ngIf="!loading()">
+    <!-- Pokemon list & edit -->
+    <div class="col-lg-4">
+      <div class="card h-100 shadow">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">All Pokemons</h5>
+        </div>
+        <div class="card-body p-2">
+          <div class="list-group small" style="max-height: 420px; overflow-y: auto">
+            <button
+              class="list-group-item list-group-item-action d-flex align-items-center gap-2"
+              *ngFor="let p of pokemons()"
+              type="button"
+              (click)="addToTeam(p)"
+            >
+              <img [src]="p.image" class="pokemon-avatar me-2" />
+              <div class="flex-grow-1 text-start">
+                <div class="fw-semibold">{{ p.name }}</div>
+                <div class="text-muted">
+                  {{ p.type_name | titlecase }} • Power: {{ p.power }} • Life:
+                  {{ p.life }}
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-info"
+                (click)="$event.stopPropagation(); openEdit(p)"
+              >
+                Edit
+              </button>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team builder -->
+    <div class="col-lg-4">
+      <div class="card h-100 shadow">
+        <div class="card-header">
+          <h5 class="mb-0">Build Team (6 Pokemons)</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label">Team name</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="teamName"
+              placeholder="e.g. Fire Masters"
+            />
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-2">
+              <small class="text-muted">Team Builder</small>
+              <small class="text-warning">Add 6 Pokemon</small>
+            </div>
+            <div class="row g-2">
+              <div class="col-6" *ngFor="let slot of teamSlots(); let i = index">
+                <div
+                  class="d-flex align-items-center gap-2 p-2"
+                  [ngClass]="slot ? 'filled-team-slot' : 'team-slot-empty'"
+                >
+                  <ng-container *ngIf="slot; else emptySlot">
+                    <img [src]="slot.image" class="pokemon-avatar" />
+                    <div class="flex-grow-1">
+                      <div class="fw-semibold small">{{ slot.name }}</div>
+                      <div class="text-muted small">
+                        {{ slot.type_name | titlecase }} • P{{ slot.power }} •
+                        L{{ slot.life }}
+                      </div>
+                    </div>
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      type="button"
+                      (click)="removeFromTeam(i)"
+                    >
+                      ×
+                    </button>
+                  </ng-container>
+                  <ng-template #emptySlot>
+                    <div class="text-center">
+                      <div class="mb-1">➕</div>
+                      <div>Click Pokemon to add</div>
+                      <small class="text-muted">Slot {{ i + 1 }}</small>
+                    </div>
+                  </ng-template>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="btn btn-primary w-100"
+            type="button"
+            [disabled]="!canSaveTeam()"
+            (click)="saveTeam()"
+          >
+            Save Team
+          </button>
+
+          <hr />
+
+          <h6>Existing teams (with total power)</h6>
+          <ul class="list-group small">
+            <li class="list-group-item d-flex justify-content-between" *ngFor="let t of teams()">
+              <span>{{ t.team_name }}</span>
+              <span class="badge bg-success">Power {{ t.total_power }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Battle simulator -->
+    <div class="col-lg-4">
+      <div class="card h-100 shadow">
+        <div class="card-header">
+          <h5 class="mb-0">Battle Simulator</h5>
+        </div>
+        <div class="card-body d-flex flex-column">
+          <div class="row mb-3">
+            <div class="col-6">
+              <label class="form-label">Team 1</label>
+              <select
+                class="form-select form-select-sm"
+                [(ngModel)]="selectedTeam1"
+                [ngModelOptions]="{ standalone: true }"
+              >
+                <option [ngValue]="null">Select team</option>
+                <option *ngFor="let t of teams()" [ngValue]="t">
+                  {{ t.team_name }} ({{ t.total_power }})
+                </option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Team 2</label>
+              <select
+                class="form-select form-select-sm"
+                [(ngModel)]="selectedTeam2"
+                [ngModelOptions]="{ standalone: true }"
+              >
+                <option [ngValue]="null">Select team</option>
+                <option *ngFor="let t of teams()" [ngValue]="t">
+                  {{ t.team_name }} ({{ t.total_power }})
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-outline-light mb-3" type="button" (click)="startBattle()">
+            Simulate battle
+          </button>
+
+          <div *ngIf="winnerLabel" class="alert alert-info py-1 text-center mb-2">
+            Winner: {{ winnerLabel }}
+          </div>
+
+          <div class="battle-log border rounded-3 p-2 bg-black bg-opacity-25 flex-grow-1">
+            <div *ngFor="let log of roundLogs">
+              <strong>Round {{ log.round }}:</strong>
+              {{ log.attacker1 }} dealt {{ log.damageTo2 | number : '1.0-1' }} to
+              {{ log.attacker2 }} (life {{ log.life2After | number : '1.0-0' }}),
+              {{ log.attacker2 }} dealt {{ log.damageTo1 | number : '1.0-1' }} to
+              {{ log.attacker1 }} (life {{ log.life1After | number : '1.0-0' }}).
+            </div>
+            <div *ngIf="!roundLogs.length" class="text-muted">
+              No battle yet. Select two teams and click "Simulate battle".
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit pokemon modal (simple inline card) -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050" *ngIf="selectedPokemon">
+    <div class="card shadow-lg" style="width: 24rem">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Edit Pokemon</h6>
+        <button class="btn-close btn-close-white" (click)="cancelEdit()" type="button"></button>
+      </div>
+      <div class="card-body">
+        <div class="mb-2">
+          <label class="form-label">Name</label>
+          <input class="form-control form-control-sm" [(ngModel)]="selectedPokemon!.name" />
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Type</label>
+          <select
+            class="form-select form-select-sm"
+            [(ngModel)]="selectedPokemon!.type_id"
+          >
+            <option *ngFor="let t of types()" [ngValue]="t.id">{{ t.name | titlecase }}</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Image URL</label>
+          <input class="form-control form-control-sm" [(ngModel)]="selectedPokemon!.image" />
+        </div>
+        <div class="row">
+          <div class="col-6 mb-2">
+            <label class="form-label">Power (10-100)</label>
+            <input
+              type="number"
+              class="form-control form-control-sm"
+              [(ngModel)]="selectedPokemon!.power"
+            />
+          </div>
+          <div class="col-6 mb-2">
+            <label class="form-label">Life (50-100)</label>
+            <input
+              type="number"
+              class="form-control form-control-sm"
+              [(ngModel)]="selectedPokemon!.life"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="card-footer d-flex justify-content-end gap-2">
+        <button class="btn btn-sm btn-outline-secondary" (click)="cancelEdit()">Cancel</button>
+        <button class="btn btn-sm btn-primary" (click)="savePokemon()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,141 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: linear-gradient(135deg, #1b2735 0%, #0f3460 100%);
+  min-height: 100vh;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-size: 16px;
+}
+
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+.container {
+  padding: 20px;
+}
+
+.card {
+  background-color: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.6);
+  color: #ffffff;
+}
+
+.pokemon-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #38bdf8;
+  transition: all 0.2s ease;
+}
+
+.list-group-item:hover .pokemon-avatar {
+  border-color: #60a5fa;
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+}
+
+.list-group-item {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.list-group-item:hover {
+  background-color: rgba(56, 189, 248, 0.1) !important;
+  transform: translateX(5px);
+}
+
+.life-bar {
+  height: 10px;
+}
+
+.life-bar-inner {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.life-green {
+  background: linear-gradient(90deg, #22c55e, #bef264);
+}
+
+.life-red {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.team-slot-empty {
+  border: 2px dashed rgba(148, 163, 184, 0.8);
+  border-radius: 8px;
+  padding: 0.75rem;
+  color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(30, 41, 59, 0.5);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.team-slot-empty:hover {
+  border-color: rgba(56, 189, 248, 0.8);
+  background-color: rgba(30, 41, 59, 0.7);
+}
+
+.battle-log {
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: 0.875rem;
+  color: #ffffff;
+}
+
+.active-pokemon img, .filled-team-slot img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  margin-bottom: 5px;
+}
+
+.filled-team-slot {
+  background-color: rgba(15, 23, 42, 0.9);
+  border: 2px solid rgba(56, 189, 248, 0.6);
+  border-radius: 8px;
+  padding: 0.75rem;
+  color: white;
+  min-height: 80px;
+  transition: all 0.2s ease;
+}
+
+.filled-team-slot:hover {
+  border-color: rgba(56, 189, 248, 1);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.vs-indicator {
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  margin-top: 5px;
+}
+
+.progress {
+  height: 6px;
+  margin: 3px 0;
+  background-color: #334155;
+}
+
+.progress-bar {
+  transition: width 0.3s ease;
+}
+
